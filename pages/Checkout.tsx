@@ -1765,7 +1765,12 @@ const LegacyCheckout: React.FC = () => {
 const Checkout: React.FC = () => {
  const [query] = useSearchParams();
  // Preserve the complete legacy audit checkout and $999 DFY experience.
- return query.get('service')==='diy'&&query.has('instant_domain')
+ // Any DIY order without a legacy AUD-* link uses the Instant Checker path.
+ // This also handles older report buttons whose cached URL omitted instant_domain.
+ // A fresh, exact saved scan is still required server-side before Stripe opens.
+ const service=query.get('service')||query.get('product');
+ const isDiy=service==='diy'||service==='blueprint';
+ return isDiy&&!sanitizeAuditId(query.get('audit_id'))
   ? <InstantBlueprintCheckout/>
   : <LegacyCheckout/>;
 };
