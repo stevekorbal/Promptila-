@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import handler,{openInstantBlueprintTestCheckout} from '../api/instant-blueprint-test-checkout.ts';
+import handler,{openInstantBlueprintTestCheckout} from '../api/create-checkout-session.ts';
 
 const ORDER='11111111-2222-4333-8444-555555555555';
 const EMAIL='buyer@example.invalid';
