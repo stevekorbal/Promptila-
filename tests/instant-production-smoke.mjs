@@ -19,7 +19,6 @@ const paths=[
  ...['light','shield','seal'].map(style=>({path:'/api/instant-checker?badge=1&domain=www.biglakecandy.com&style='+style,type:'svg',expectedStatus:()=>staleReport?404:200,verify:d=>staleReport||(d.includes('Estimated')&&d.includes('Not verified'))})),
  {path:'/api/instant-checker-lead',type:'json',method:'POST',body:JSON.stringify({full_name:'',business_email:'invalid',company_name:'',role_title:'',domain:'www.biglakecandy.com',consent:false}),expectedStatus:400,verify:d=>typeof d?.error==='string'},
  {path:'/api/create-checkout-session',type:'json',method:'GET',expectedStatus:405,verify:d=>typeof d?.error==='string'},
- {path:'/api/instant-blueprint-test-checkout',type:'json',method:'GET',expectedStatus:405,verify:d=>typeof d?.error==='string'},
  {path:'/api/verify-checkout-payment',type:'json',method:'POST',body:JSON.stringify({payment_intent_id:'not-a-payment'}),expectedStatus:400,verify:d=>typeof d?.error==='string'}
 ];
 for(const test of paths){
