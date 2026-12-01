@@ -46,7 +46,7 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
    return res.status(503).json({error:'Unable to reserve this saved scan.'});
 
   const stripe=new Stripe(secret);
-  const orderId:String=String(pending.order_id);
+  const orderId=String(pending.order_id);
   if(pending.stripe_session_id){
    const previous=await stripe.checkout.sessions.retrieve(String(pending.stripe_session_id));
    if(previous.livemode||previous.metadata?.instant_order_id!==orderId||
