@@ -98,7 +98,11 @@ try{
    await page.goto('http://127.0.0.1:4173/checkout?service=diy&instant_domain=www.biglakecandy.com',{waitUntil:'networkidle2'});
    await page.waitForSelector('input[type=email]');
    const checkoutText=await page.evaluate(()=>document.body.innerText);
-   assert.ok(checkoutText.includes('DIY AI Visibility Blueprint'),'Instant checkout heading missing');
+   assert.ok(checkoutText.includes('Get Your AI Visibility Blueprint'),'Original checkout headline missing');
+   assert.ok(checkoutText.includes('Order Summary'),'Original checkout order-summary layout missing');
+   assert.ok(checkoutText.includes('Your details'),'Original checkout customer-details section missing');
+   assert.ok(checkoutText.includes('Payment Information'),'Original checkout payment section missing');
+   assert.ok(checkoutText.includes('AI Visibility Blueprint'),'Instant Blueprint service missing');
    assert.ok(checkoutText.includes('Prelaunch test mode'),'Public fulfillment HOLD missing');
    assert.ok(!checkoutText.includes('Select your completed free audit'),'Legacy audit requirement leaked');
    await page.type('input[type=email]','buyer@example.invalid');
@@ -106,6 +110,15 @@ try{
    await page.waitForFunction(()=>document.body.innerText.includes('Stripe test checkout mocked during browser QA'));
    assert.deepEqual(checkoutPayload,{checkout_kind:'instant_blueprint_test',domain:'www.biglakecandy.com',email:'buyer@example.invalid'});
    console.log('INSTANT_CHECKOUT_UI '+JSON.stringify({viewport:name,pendingOnly:true,emailCaptured:true,legacyAuditRequired:false}));
+   await page.goto('http://127.0.0.1:4173/checkout?service=diy',{waitUntil:'networkidle2'});
+   const noScanText=await page.evaluate(()=>document.body.innerText);
+   assert.ok(noScanText.includes('Connect your Instant Checker report'),'Unqualified DIY route must require saved Instant Checker');
+   assert.ok(!noScanText.includes('Connect your free audit before paying'),'Unqualified DIY route fell into legacy audit checkout');
+   await page.goto('http://127.0.0.1:4173/checkout?service=diy&audit_id=AUD-100073',{waitUntil:'networkidle2'});
+   const legacyText=await page.evaluate(()=>document.body.innerText);
+   assert.ok(legacyText.includes('Get Your AI Visibility Blueprint'),'Legacy audit page no longer available');
+   assert.ok(!legacyText.includes('Connect your Instant Checker report'),'Legacy AUD-* path changed unexpectedly');
+   console.log('CHECKOUT_ROUTE_QA '+JSON.stringify({viewport:name,instantDefault:true,legacyAuditPreserved:true}));
 
   }finally{await page.close();}
  }
