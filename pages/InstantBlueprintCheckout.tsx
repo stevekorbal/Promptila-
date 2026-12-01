@@ -18,9 +18,9 @@ export default function InstantBlueprintCheckout(){
   if(busyRef.current)return;
   busyRef.current=true;setBusy(true);setError('');
   try{
-   const r=await fetch('/api/instant-blueprint-test-checkout',{
+   const r=await fetch('/api/create-checkout-session',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({domain,email})
+    body:JSON.stringify({checkout_kind:'instant_blueprint_test',domain,email})
    });
    const d=await r.json().catch(()=>({}));
    if(!r.ok)throw Error(d.error||'Test checkout is unavailable.');
