@@ -54,10 +54,15 @@ try{
  for(const [name,width,height] of [['desktop',1280,900],['mobile',390,844]] as const){
   const page=await browser.newPage();
   try{
+   let checkoutPayload:any=null;
    await page.setViewport({width,height,deviceScaleFactor:1});
    await page.setRequestInterception(true);
    page.on('request',req=>{
-    if(req.url().includes('/api/instant-checker?domain=')){
+    if(req.url().includes('/api/instant-blueprint-test-checkout')&&req.method()==='POST'){
+     try{checkoutPayload=JSON.parse(req.postData()||'{}');}catch{}
+     void req.respond({status:503,contentType:'application/json',
+      body:JSON.stringify({error:'Stripe test checkout mocked during browser QA'})});
+    }else if(req.url().includes('/api/instant-checker?domain=')){
      void req.respond({status:200,contentType:'application/json',body:JSON.stringify({report:published,stale:false})});
     }else void req.continue();
    });
@@ -85,11 +90,23 @@ try{
     assert.ok(!state.text.includes(secret),'Detailed free-report leak '+secret);
    }
    const links=await page.$$eval('a[href*="/checkout?service="]',els=>els.map(el=>el.getAttribute('href')));
-   assert.ok(links.some(x=>x?.includes('service=diy')),'Existing DIY checkout route missing');
+   assert.ok(links.some(x=>x?.includes('service=diy')&&x.includes('instant_domain=www.biglakecandy.com')),'Saved-domain DIY checkout route missing');
    assert.ok(links.some(x=>x?.includes('service=dfy')),'Existing DFY checkout route missing');
    assert.ok(state.scroll<=state.viewport+2,`${name} horizontal overflow ${state.scroll} > ${state.viewport}`);
    await page.screenshot({path:'qa-screenshots/instant-checker-'+name+'.png',fullPage:true});
    console.log('UI_SMOKE '+JSON.stringify({viewport:name,passed:true,overflow:state.scroll-state.viewport,paidLinks:true}));
+   await page.goto('http://127.0.0.1:4173/checkout?service=diy&instant_domain=www.biglakecandy.com',{waitUntil:'networkidle2'});
+   await page.waitForSelector('input[type=email]');
+   const checkoutText=await page.evaluate(()=>document.body.innerText);
+   assert.ok(checkoutText.includes('DIY AI Visibility Blueprint'),'Instant checkout heading missing');
+   assert.ok(checkoutText.includes('Prelaunch test mode'),'Public fulfillment HOLD missing');
+   assert.ok(!checkoutText.includes('Select your completed free audit'),'Legacy audit requirement leaked');
+   await page.type('input[type=email]','buyer@example.invalid');
+   await page.click('button[type=submit]');
+   await page.waitForFunction(()=>document.body.innerText.includes('Stripe test checkout mocked during browser QA'));
+   assert.deepEqual(checkoutPayload,{domain:'www.biglakecandy.com',email:'buyer@example.invalid'});
+   console.log('INSTANT_CHECKOUT_UI '+JSON.stringify({viewport:name,pendingOnly:true,emailCaptured:true,legacyAuditRequired:false}));
+
   }finally{await page.close();}
  }
 }finally{if(browser)await browser.close();server.kill('SIGTERM');}
