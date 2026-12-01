@@ -84,7 +84,7 @@ test('Stripe test session never accepted if it points to a live-mode or mismatch
  const {db,calls:rpcs}=fakeDb(true);const {stripe,calls}=fakeStripe();
  stripe.checkout.sessions.retrieve=async()=>{
   calls.push({kind:'retrieve'});return {id:SESSION,url:URL,livemode:true,
-   currency:'usd',amount_total:29900,customer_email:EMAIL,
+   currency:'usd',amount_total:29900,customer_email:EMAIL,client_reference_id:ORDER,
    metadata:{purpose:'instant_blueprint_test_hold',instant_order_id:ORDER},status:'open',payment_status:'unpaid'};
  };
  const result=await openInstantBlueprintTestCheckout(db,stripe,DOMAIN,EMAIL);
