@@ -58,7 +58,7 @@ try{
    await page.setViewport({width,height,deviceScaleFactor:1});
    await page.setRequestInterception(true);
    page.on('request',req=>{
-    if(req.url().includes('/api/instant-blueprint-test-checkout')&&req.method()==='POST'){
+    if(req.url().includes('/api/create-checkout-session')&&req.method()==='POST'){
      try{checkoutPayload=JSON.parse(req.postData()||'{}');}catch{}
      void req.respond({status:503,contentType:'application/json',
       body:JSON.stringify({error:'Stripe test checkout mocked during browser QA'})});
@@ -104,7 +104,7 @@ try{
    await page.type('input[type=email]','buyer@example.invalid');
    await page.click('button[type=submit]');
    await page.waitForFunction(()=>document.body.innerText.includes('Stripe test checkout mocked during browser QA'));
-   assert.deepEqual(checkoutPayload,{domain:'www.biglakecandy.com',email:'buyer@example.invalid'});
+   assert.deepEqual(checkoutPayload,{checkout_kind:'instant_blueprint_test',domain:'www.biglakecandy.com',email:'buyer@example.invalid'});
    console.log('INSTANT_CHECKOUT_UI '+JSON.stringify({viewport:name,pendingOnly:true,emailCaptured:true,legacyAuditRequired:false}));
 
   }finally{await page.close();}
