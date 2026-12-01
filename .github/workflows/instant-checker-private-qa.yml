@@ -5,6 +5,7 @@ on:
       - feature/instant-checker-phase1-private
       - feature/instant-checker-render-fallback
       - feature/instant-checker-public-summary
+      - feature/instant-blueprint-test-checkout-step3
       - main
   workflow_dispatch:
 permissions:
@@ -24,6 +25,8 @@ jobs:
       - name: Verify resolved Babel dependencies
         run: npm ls @babel/parser @babel/traverse @babel/core @vitejs/plugin-react
       - run: npx tsx --test tests/instant-checker.test.ts tests/instant-checker-concurrency.test.ts tests/instant-checker-render.test.ts
+      - name: Verify Instant Blueprint $299 test checkout (no Stripe charges)
+        run: npx tsx --test tests/instant-blueprint-step3.test.ts
       - run: npm run lint
       - name: Real headless Chromium isolated hydration and SSRF smoke
         run: npx tsx --test tests/instant-render-browser.test.ts
