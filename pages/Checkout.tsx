@@ -29,6 +29,7 @@ import { SERVICE_PLANS, getServicePlan, useServices } from '../data/plans.ts';
 import { CheckoutFormData, ServicePlanId } from '../types.ts';
 import { useAuth } from '../context/AuthContext.tsx';
 import { getSupabaseClient } from '../lib/supabase.ts';
+import InstantBlueprintCheckout from './InstantBlueprintCheckout.tsx';
 
 // Cached Stripe promise to avoid unnecessary re-creation across re-renders
 let cachedStripePromise: Promise<Stripe | null> | null = null;
@@ -178,7 +179,7 @@ export const normalizeCheckoutState = (value: string | null | undefined): string
   return US_STATES.find(s => s.code.toLowerCase() === cleaned || s.name.toLowerCase() === cleaned)?.code ?? '';
 };
 
-const Checkout: React.FC = () => {
+const LegacyCheckout: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Read audit_id from the URL, uppercase it, keep only if matches /^AUD-\d{4,}$/, else ""
@@ -1761,4 +1762,11 @@ const Checkout: React.FC = () => {
   );
 };
 
+const Checkout: React.FC = () => {
+ const [query] = useSearchParams();
+ // Preserve the complete legacy audit checkout and $999 DFY experience.
+ return query.get('service')==='diy'&&query.has('instant_domain')
+  ? <InstantBlueprintCheckout/>
+  : <LegacyCheckout/>;
+};
 export default Checkout;
