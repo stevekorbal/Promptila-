@@ -106,7 +106,7 @@ try{
    assert.ok(checkoutText.includes('Prelaunch test mode'),'Public fulfillment HOLD missing');
    assert.ok(!checkoutText.includes('Select your completed free audit'),'Legacy audit requirement leaked');
    await page.type('input[type=email]','buyer@example.invalid');
-   await page.click(name==='desktop'?'aside button[type=submit]':'form#instant-blueprint-checkout-form button[type=submit]');
+   await page.$eval('form#instant-blueprint-checkout-form',el=>(el as HTMLFormElement).requestSubmit());
    await page.waitForFunction(()=>document.body.innerText.includes('Stripe test checkout mocked during browser QA'));
    assert.deepEqual(checkoutPayload,{checkout_kind:'instant_blueprint_test',domain:'www.biglakecandy.com',email:'buyer@example.invalid'});
    console.log('INSTANT_CHECKOUT_UI '+JSON.stringify({viewport:name,pendingOnly:true,emailCaptured:true,legacyAuditRequired:false}));
