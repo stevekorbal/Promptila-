@@ -6,6 +6,7 @@ on:
       - feature/instant-checker-render-fallback
       - feature/instant-checker-public-summary
       - feature/instant-blueprint-test-checkout-step3
+      - feature/instant-blueprint-existing-checkout-layout
       - main
   workflow_dispatch:
 permissions:
