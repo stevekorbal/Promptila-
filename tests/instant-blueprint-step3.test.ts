@@ -109,15 +109,15 @@ test('handler denies GET, production keys, invalid host and invalid email',async
   assert.equal(x.out().status,405);
   process.env.STRIPE_SECRET_KEY='sk_live_never_use';
   process.env.STRIPE_PUBLISHABLE_KEY='pk_live_never_use';
-  x=mockResponse();await handler({method:'POST',body:{domain:DOMAIN,email:EMAIL}} as any,x.res);
+  x=mockResponse();await handler({method:'POST',body:{checkout_kind:'instant_blueprint_test',domain:DOMAIN,email:EMAIL}} as any,x.res);
   assert.equal(x.out().status,503);
   process.env.STRIPE_SECRET_KEY='sk_test_testing_only';
   process.env.STRIPE_PUBLISHABLE_KEY='pk_test_testing_only';
   process.env.SUPABASE_URL='https://example.supabase.co';
   process.env.SUPABASE_SERVICE_ROLE_KEY='not_a_real_key';
-  x=mockResponse();await handler({method:'POST',body:{domain:'../private',email:EMAIL}} as any,x.res);
+  x=mockResponse();await handler({method:'POST',body:{checkout_kind:'instant_blueprint_test',domain:'../private',email:EMAIL}} as any,x.res);
   assert.equal(x.out().status,400);
-  x=mockResponse();await handler({method:'POST',body:{domain:DOMAIN,email:'no'}} as any,x.res);
+  x=mockResponse();await handler({method:'POST',body:{checkout_kind:'instant_blueprint_test',domain:DOMAIN,email:'no'}} as any,x.res);
   assert.equal(x.out().status,400);
  }finally{
   for(const [k,v] of Object.entries(old))if(v===undefined)delete process.env[k];else process.env[k]=v;
